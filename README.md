@@ -4,7 +4,7 @@
 
 Somewhere inside two strangers' digital lives there may be a surprisingly specific connection that neither of them knows exists. Soulprint finds it without either history leaving its owner's device, reveals it only when both people say yes, and then hands it to two personal agents that use Modal to turn it into something real: a plan both people can actually make, booked only when both approve.
 
-▶ **Watch the 2-minute demo:** (link coming)
+▶ **Watch the 2-minute demo:** [Soulprint_FINAL.mp4](https://github.com/Banana-CCV/soulprint/releases/download/v1.0-demo/Soulprint_FINAL.mp4)
 
 ---
 
