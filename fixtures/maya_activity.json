@@ -1,0 +1,14 @@
+{
+  "person": "Maya",
+  "window": "2026-12-15, on-device activity log (never uploaded)",
+  "events": [
+    {"ts": "2026-12-15T07:45:00", "source": "spotify", "action": "play", "item_id": "track:isrc/USJ5G1700011", "title": "Motion Sickness", "creator": "Phoebe Bridgers", "genre": ["indie", "singer-songwriter"], "duration_s": 230, "dwell_s": 230, "repeats": 2, "saved": true, "rating": null},
+    {"ts": "2026-12-15T08:30:00", "source": "youtube", "action": "play", "item_id": "yt:Ef5sPr3Ss0o", "title": "The physics of a perfect espresso", "creator": "Brew Theory", "genre": [], "duration_s": 660, "dwell_s": 640, "repeats": 0, "saved": false, "rating": null},
+    {"ts": "2026-12-15T12:10:00", "source": "youtube", "action": "save", "item_id": "yt:Qx7c2Lm9sUn", "title": "How to make photographs with sunlight", "creator": "Field Notes", "genre": ["photography"], "duration_s": 872, "dwell_s": 872, "repeats": 1, "saved": true, "rating": null},
+    {"ts": "2026-12-15T14:05:00", "source": "youtube", "action": "play", "item_id": "yt:Kw2aLk7Au9T", "title": "A walk through Kew in autumn", "creator": "Green London", "genre": [], "duration_s": 1260, "dwell_s": 1100, "repeats": 0, "saved": false, "rating": null},
+    {"ts": "2026-12-15T16:32:00", "source": "spotify", "action": "play", "item_id": "track:isrc/GBX722300145", "title": "Warehouse techno mix", "creator": "Night Shift", "genre": ["electronic"], "duration_s": 3600, "dwell_s": 25, "repeats": 0, "saved": false, "rating": null},
+    {"ts": "2026-12-15T19:00:00", "source": "steam", "action": "play", "item_id": "game:steam/413150", "title": "Stardew Valley", "creator": "ConcernedApe", "genre": ["simulation"], "duration_s": 10800, "dwell_s": 10800, "repeats": 0, "saved": false, "rating": null},
+    {"ts": "2026-12-15T21:30:00", "source": "letterboxd", "action": "log", "item_id": "film:tt4468740", "title": "Paddington 2", "creator": "Paul King", "genre": ["family"], "duration_s": 6180, "dwell_s": 6180, "repeats": 0, "saved": false, "rating": 5},
+    {"ts": "2026-12-15T22:40:00", "source": "youtube", "action": "save", "item_id": "yt:Ht6fMn1Ho4E", "title": "Fermenting hot sauce at home", "creator": "Ferment Club", "genre": [], "duration_s": 960, "dwell_s": 700, "repeats": 0, "saved": true, "rating": null}
+  ]
+}

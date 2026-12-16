@@ -1,0 +1,14 @@
+{
+  "person": "Alex",
+  "window": "2026-12-15, on-device activity log (never uploaded)",
+  "events": [
+    {"ts": "2026-12-15T02:14:00", "source": "youtube", "action": "save", "item_id": "yt:Bh8cYn2Tp0k", "title": "Cyanotype printing for beginners: ferns, paper and sunlight", "creator": "B&H Photo Video", "genre": ["photography"], "duration_s": 780, "dwell_s": 520, "repeats": 0, "saved": true, "rating": null},
+    {"ts": "2026-12-15T09:12:00", "source": "spotify", "action": "play", "item_id": "track:isrc/USJAY1100032", "title": "Holocene", "creator": "Bon Iver", "genre": ["indie folk"], "duration_s": 337, "dwell_s": 337, "repeats": 3, "saved": false, "rating": null},
+    {"ts": "2026-12-15T09:18:00", "source": "spotify", "action": "play", "item_id": "track:isrc/USJAY0700019", "title": "Skinny Love", "creator": "Bon Iver", "genre": ["indie folk"], "duration_s": 238, "dwell_s": 238, "repeats": 1, "saved": true, "rating": null},
+    {"ts": "2026-12-15T11:31:00", "source": "youtube", "action": "play", "item_id": "yt:Tc9rV2uLm8Q", "title": "iPhone review after one month", "creator": "Tech Desk", "genre": ["tech"], "duration_s": 900, "dwell_s": 48, "repeats": 0, "saved": false, "rating": null},
+    {"ts": "2026-12-15T13:40:00", "source": "youtube", "action": "play", "item_id": "yt:Qx7c2Lm9sUn", "title": "How to make photographs with sunlight", "creator": "Field Notes", "genre": ["photography"], "duration_s": 872, "dwell_s": 840, "repeats": 0, "saved": false, "rating": null},
+    {"ts": "2026-12-15T18:20:00", "source": "steam", "action": "play", "item_id": "game:steam/367520", "title": "Hollow Knight", "creator": "Team Cherry", "genre": ["metroidvania"], "duration_s": 7200, "dwell_s": 7200, "repeats": 0, "saved": false, "rating": null},
+    {"ts": "2026-12-15T20:15:00", "source": "youtube", "action": "play", "item_id": "yt:Jn4rT8bYc2A", "title": "Japanese joinery, explained", "creator": "Grain & Glue", "genre": [], "duration_s": 720, "dwell_s": 610, "repeats": 0, "saved": false, "rating": null},
+    {"ts": "2026-12-15T23:10:00", "source": "letterboxd", "action": "log", "item_id": "film:tt1856101", "title": "Blade Runner 2049", "creator": "Denis Villeneuve", "genre": ["science fiction"], "duration_s": 9840, "dwell_s": 9840, "repeats": 0, "saved": false, "rating": 5}
+  ]
+}

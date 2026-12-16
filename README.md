@@ -10,24 +10,26 @@ Somewhere inside two strangers' digital lives there may be a surprisingly specif
 
 ## How it works
 
-1. **Private discovery.** Alex's and Maya's devices run a Diffie-Hellman private set intersection over their watch histories. Only blinded group elements cross between them. Each side learns *that* something overlaps, and nothing else.
-2. **The second yes.** The shared item is revealed only after both people consent. A fresh PSI round in reveal mode runs only then, and each device resolves the match against its own history.
-3. **Agents decide what to find out.** A planner turns the revealed interest (and only that) into a search task. Each personal agent holds its owner's private constraints: Alex must finish before 16:00, Maya's budget is £20.
-4. **Modal does the legwork.** The planner fans candidate evaluation out with `evaluate_experience.map()`: twelve London listings, one job each, normalised, scored for relevance and checked for availability in parallel. Structured results come back; each agent privately accepts or rejects; the planner proposes the option both accept.
-5. **Consent survives change.** Booking needs two approvals of the *exact same* plan revision. When the host moves the session, the plan's revision hash changes, the old approvals stop counting, the agents go back to Modal, and the rebooking needs two fresh yeses.
+1. **A profile built from what you do.** A 1 M-parameter intent model, trained on Modal and shipped to the phone as 1.1 MB of int8 weights, reads each person's recent activity every few hours (what they actually watched, played, played again and saved, and for how long) and infers what they genuinely enjoy. The raw activity never leaves the phone.
+2. **Private discovery.** Alex's and Maya's devices run a Diffie-Hellman private set intersection over the items their models selected. Only blinded group elements cross between them. Each side learns *that* something overlaps, and nothing else.
+3. **The second yes.** The shared item is revealed only after both people consent. A fresh PSI round in reveal mode runs only then, and each device resolves the match against its own history.
+4. **Agents decide what to find out.** A planner turns the revealed interest (and only that) into a search task. Each personal agent holds its owner's private constraints: Alex must finish before 16:00, Maya's budget is £20.
+5. **Modal does the legwork.** The planner fans candidate evaluation out with `evaluate_experience.map()`: twelve London listings, one job each, normalised, scored for relevance and checked for availability in parallel. Structured results come back; each agent privately accepts or rejects; the planner proposes the option both accept.
+6. **Consent survives change.** Booking needs two approvals of the *exact same* plan revision. When the host moves the session, the plan's revision hash changes, the old approvals stop counting, the agents go back to Modal, and the rebooking needs two fresh yeses.
 
 ## Architecture
 
 ```mermaid
 flowchart TB
     subgraph A["Alex's device"]
-        AH[(Private history)] --> AP[PSI client]
+        AE[(Raw activity)] --> AM[Intent model<br/>1.06M params · int8] -- "loved item ids" --> AP[PSI client]
         AC[/Private constraint:<br/>finish before 16:00/] --> AA[Alex's agent]
     end
     subgraph B["Maya's device"]
-        BH[(Private history)] --> BP[PSI client]
+        BE[(Raw activity)] --> BM[Intent model<br/>1.06M params · int8] -- "loved item ids" --> BP[PSI client]
         BC[/Private constraint:<br/>budget £20/] --> BA[Maya's agent]
     end
+    T[["Modal · soulprint-intent<br/>GPU training on synthetic data"]] -. "int8 weights" .-> AM & BM
     AP <-- "blinded group elements only" --> BP
     AP & BP --> G{Mutual reveal gate<br/>both said yes?}
     G -- "shared interest" --> PL[Planner]
@@ -41,6 +43,36 @@ flowchart TB
 ```
 
 The boundary is the design: raw histories and constraints never leave the two devices; Modal only ever sees public listings and the interest both people chose to reveal.
+
+## The intent model: bring the intelligence to the data
+
+A dating profile records what people claim. Soulprint's starting point is what they do: the song played three times before ten, the film logged at five stars at 23:10, the video saved at 02:14. So we train the intelligence centrally and bring it to the data, instead of bringing the data to the intelligence.
+
+**Trained on Modal** ([`train_intent.py`](train_intent.py)) on synthetic activity generated from a public interest taxonomy. Modal never sees a real event.
+
+```python
+app = modal.App("soulprint-intent")
+weights_volume = modal.Volume.from_name("soulprint-intent-weights", create_if_missing=True)
+
+@app.function(image=image, gpu="T4", volumes={"/weights": weights_volume}, timeout=1800)
+def train(epochs: int = 4, n_train: int = 60000) -> dict:
+    result = train_model(n_train=n_train, epochs=epochs, prefer_gpu=True)  # CuPy on the GPU
+    size = export(result, "/weights/intent_v1.npz")                        # int8, per-channel scales
+    weights_volume.commit()
+    ...
+```
+
+**Runs on the phone** ([`soulprint/intent.py`](soulprint/intent.py)), NumPy only, no network. Hashed title, creator, source and genre tokens feed a 16,384 × 64 embedding bag; ten engagement signals (dwell, completion, repeats, saves, ratings, time of day, skips) join them; a 128-unit layer feeds two heads, *which interest* (24 classes) and *did they genuinely enjoy it*.
+
+| | |
+|---|---|
+| Parameters | 1,061,401 |
+| Shipped weights | 1.10 MB (int8, float16 scales) |
+| Held-out accuracy, interest (int8) | 99.3 % top-1 · 100 % top-3 |
+| Enjoyment AUC (int8) | 0.981 |
+| Quantisation loss | none measurable (fp32 99.3 % → int8 99.3 %) |
+
+`IntentModel.update(window)` folds each activity window into a decaying private profile. On Alex's day it reads a 48-second skim of a phone review as noise, and two cyanotype videos (one watched for 14 minutes, one saved at 02:14) as `cyanotype & sun printing 0.91`. Maya's model reaches `0.88` from a different day. The only thing that leaves the model is `psi_candidates()`: the canonical ids of things the person loved, inside interests it is confident about. No timestamps, dwell times or scores.
 
 ## What the agent decides · what runs on Modal · what comes back
 
@@ -96,7 +128,10 @@ One workshop fits both. When the host moves it, the loop runs again against the 
 
 | Data | Where it lives | What crosses |
 |---|---|---|
-| Watch histories | Owner's device | Blinded elements `H(x)^a mod p` in a 2048-bit prime-order group. No plaintext, no plain hash. |
+| Raw activity (timestamps, dwell, repeats, saves) | Owner's phone | Nothing. Read by the on-device model and discarded. |
+| Inferred interests | Owner's phone | Nothing. They only choose which item ids enter PSI. |
+| Model training data | Modal | Synthetic events from a public taxonomy. |
+| Selected item ids | Owner's device | Blinded elements `H(x)^a mod p` in a 2048-bit prime-order group. No plaintext, no plain hash. |
 | Overlap count | Both devices | Learned in cardinality mode (the responder shuffles, so *which* item is hidden). |
 | Shared item | Both devices, after two yeses | Reveal-mode round with fresh exponents; each device resolves the id locally. |
 | Private constraints | Each personal agent | Nothing. Only `accept` / `reject` per option. |
@@ -110,7 +145,10 @@ The PSI is semi-honest DH-PSI (DDH assumption, hash modelled as a random oracle)
 ```bash
 pip install -r requirements.txt
 python demo.py                 # full story in the terminal
-python -m pytest -q            # 18 tests
+python -m pytest -q            # 27 tests
+
+python train_intent.py --local # retrain the intent model on CPU (~30 s)
+modal run train_intent.py      # train it on a Modal GPU, weights to a Volume
 
 modal run modal_app.py         # fan out the 12 evaluations on Modal
 modal deploy modal_app.py      # then: python demo.py --backend modal
@@ -122,6 +160,9 @@ modal deploy modal_app.py      # then: python demo.py --backend modal
 
 | Test | Proves |
 |---|---|
+| `test_cyanotype_inferred_for_both` | The on-device model infers the shared interest from two different days |
+| `test_inference_runs_offline` | Inference completes with every socket call blocked |
+| `test_raw_events_never_reach_psi_inputs` | Only item ids leave the model: no timestamps, titles or scores |
 | `test_reveal_mode_finds_exact_intersection_for_both_parties` | PSI computes the right intersection on both sides |
 | `test_changing_one_dataset_changes_the_result` | The result is computed, not hard-coded |
 | `test_no_plaintext_or_plain_hash_crosses_the_wire` | No item, SHA-256 of an item or unblinded group element appears in the transcript |
@@ -134,6 +175,9 @@ modal deploy modal_app.py      # then: python demo.py --backend modal
 
 ```
 soulprint/
+  intent.py      on-device intent model (NumPy inference, int8 weights)
+  intent_train.py  training loop (CuPy on Modal GPU, NumPy locally)
+  weights/       intent_v1.npz, 1.1 MB
   psi.py         DH private set intersection (RFC 3526 group, cardinality + reveal modes)
   consent.py     mutual-reveal gate, plan revisions, approval ledger
   agents.py      personal agents with private constraints, planner loop
@@ -141,10 +185,11 @@ soulprint/
   execution.py   Modal executor (.map fan-out) and local fallback
   booking.py     The Print Room provider adapter: book / reschedule / release / readback
 modal_app.py     Modal app `soulprint-planner`
+train_intent.py  Modal app `soulprint-intent` (GPU training, Volume for weights)
 demo.py          end-to-end story in the terminal
-fixtures/        Alex, Maya, 12 London listings
-tests/           18 pytest tests
-docs/            architecture, privacy model, Modal execution
+fixtures/        Alex, Maya, a day of activity each, 12 London listings
+tests/           27 pytest tests
+docs/            architecture, privacy model, Modal execution, intent model
 ```
 
 ## Team

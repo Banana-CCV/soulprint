@@ -20,6 +20,7 @@ from soulprint.agents import Planner, PersonalAgent, load_fixture
 from soulprint.booking import PrintRoomProvider, Slot, verify
 from soulprint.consent import ApprovalLedger, ConsentError, RevealGate
 from soulprint.execution import make_executor
+from soulprint.intent import INTEREST_LABELS, IntentModel
 from soulprint.psi import Mode, run_psi
 
 try:
@@ -106,17 +107,33 @@ def main() -> int:
     ui.card("[bold]Soulprint[/]\n[italic]Matched on what you share, not what you say.[/]\n\n"
             f"[{DIM}]Alex and Maya · matched on 1soul · 3 days ago · never met[/]", "soulprint.", CYAN)
 
-    # 1 -- private worlds --------------------------------------------------------------
-    ui.step(1, "Two private worlds", "each history stays on its owner's device")
-    ui.table("", ["Alex's device", "Maya's device"],
-             [[a["title"], m["title"]]
-              for a, m in zip(alex._history, maya._history)])
-    ui.say(f"[{DIM}]{len(alex.psi_items())} and {len(maya.psi_items())} items. Neither list is uploaded anywhere.[/]")
+    # 1 -- on-device intent model ----------------------------------------------------------
+    ui.step(1, "On-device intent model", "trained on Modal, runs on the phone")
+    models = {}
+    for agent, fx in ((alex, "alex_activity.json"), (maya, "maya_activity.json")):
+        m = IntentModel()
+        m.update(load_fixture(fx)["events"])
+        models[agent.person] = m
+    m = models[alex.person]
+    ui.say(f"soulprint-intent · {m.n_params:,} parameters · {m.size_bytes / 1e6:.2f} MB int8 · NumPy inference, no network")
+    day = load_fixture("alex_activity.json")["events"]
+    rows = []
+    for e, sc in zip(day, m.last_window):
+        mins = e["dwell_s"] / 60
+        rows.append([e["ts"][11:16], e["source"], (e["title"] if len(e["title"]) <= 40 else e["title"][:39] + "…"), f"{mins:.0f} min" if mins >= 1 else f"{e['dwell_s']} s",
+                     INTEREST_LABELS[sc.interest], f"[{OK if sc.enjoyment >= 0.6 else NO}]{sc.enjoyment:.2f}[/]"])
+    ui.table("Alex's day, read on Alex's phone", ["time", "source", "item", "engaged", "→ interest", "enjoyed"], rows)
+    ui.table("What the model infers (private to each phone)", ["Alex", "", "Maya", ""],
+             [[a.label, f"{a.confidence:.2f}", b.label, f"{b.confidence:.2f}"]
+              for a, b in zip(models[alex.person].interests()[:4], models[maya.person].interests()[:4])])
+    psi_inputs = {p: models[p].psi_candidates() for p in people}
+    ui.say(f"[{DIM}]Selected for private comparison: {len(psi_inputs[alex.person])} and {len(psi_inputs[maya.person])} item ids. "
+           f"Timestamps, dwell times and scores never leave the phone.[/]")
 
     # 2 -- PSI, cardinality only ----------------------------------------------------------
     ui.step(2, "Private set intersection", "DH-PSI · RFC 3526 2048-bit group · cardinality mode")
     t0 = time.perf_counter()
-    s1 = run_psi(alex.person, alex.psi_items(), maya.person, maya.psi_items(), Mode.CARDINALITY)
+    s1 = run_psi(alex.person, psi_inputs[alex.person], maya.person, psi_inputs[maya.person], Mode.CARDINALITY)
     dt = time.perf_counter() - t0
     wire = s1.transcript.serialize()
     leaked = [h["title"] for h in alex._history + maya._history if h["title"] in wire or h["id"] in wire]
@@ -132,7 +149,7 @@ def main() -> int:
     # 3 -- mutual reveal -----------------------------------------------------------------
     ui.step(3, "The second yes", "reveal only runs when both consent")
     gate = RevealGate(people)
-    reveal_round = lambda: run_psi(alex.person, alex.psi_items(), maya.person, maya.psi_items(), Mode.REVEAL)
+    reveal_round = lambda: run_psi(alex.person, psi_inputs[alex.person], maya.person, psi_inputs[maya.person], Mode.REVEAL)
     gate.approve(alex.person)
     ui.say(f"[{CYAN}]Alex[/] asks to reveal.")
     try:

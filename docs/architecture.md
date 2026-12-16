@@ -1,9 +1,10 @@
 # Architecture
 
-Soulprint has four layers. Each one solves one problem and hands the next one only what it needs.
+Soulprint has five layers. Each one solves one problem and hands the next one only what it needs.
 
 | Layer | Module | Input | Output |
 |---|---|---|---|
+| Intent | `soulprint/intent.py`, `train_intent.py` | Raw activity on the phone (model trained on Modal) | Weighted private interests; ids of loved items |
 | Discovery | `soulprint/psi.py` | Each device's private item ids | Overlap count, then (after consent) the shared id |
 | Consent | `soulprint/consent.py` | Two people's yes/no | Open reveal gate; approvals bound to a plan revision |
 | Planning | `soulprint/agents.py`, `soulprint/execution.py`, `modal_app.py` | Revealed interest, public listings | A plan both agents accept |
@@ -11,6 +12,7 @@ Soulprint has four layers. Each one solves one problem and hands the next one on
 
 ## The loop
 
+0. `IntentModel.update(window)` scores the phone's recent activity; `psi_candidates()` selects the item ids that enter PSI.
 1. `run_psi(..., Mode.CARDINALITY)` runs in both directions; each device learns the count.
 2. `RevealGate.reveal()` runs a second, reveal-mode PSI round only when both participants approved. Fresh secret exponents mean the two rounds cannot be linked.
 3. `Planner.task_from_interest()` builds a search task from the revealed item's public tags.
