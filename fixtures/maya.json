@@ -1,0 +1,15 @@
+{
+  "person": "Maya",
+  "matched_on": "1soul · 3 days ago",
+  "private_constraints": {"max_price_gbp": 20},
+  "history": [
+    {"id": "film:tt4468740", "kind": "film", "title": "Paddington 2"},
+    {"id": "game:steam/413150", "kind": "game", "title": "Stardew Valley"},
+    {"id": "track:isrc/USJ5G1700011", "kind": "song", "title": "Phoebe Bridgers — Motion Sickness"},
+    {"id": "yt:Ef5sPr3Ss0o", "kind": "video", "title": "The physics of a perfect espresso", "channel": "Brew Theory"},
+    {"id": "yt:Kw2aLk7Au9T", "kind": "video", "title": "A walk through Kew in autumn", "channel": "Green London"},
+    {"id": "yt:Ht6fMn1Ho4E", "kind": "video", "title": "Fermenting hot sauce at home", "channel": "Ferment Club"},
+    {"id": "yt:Qx7c2Lm9sUn", "kind": "video", "title": "How to make photographs with sunlight", "channel": "Field Notes", "duration": "14:32",
+     "tags": ["cyanotype", "sun print", "sunlight", "photograph", "botanical", "alternative process"]}
+  ]
+}

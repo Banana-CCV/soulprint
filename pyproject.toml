@@ -1,0 +1,15 @@
+[project]
+name = "soulprint"
+version = "0.1.0"
+description = "Share the connection, not the data. Private common-ground discovery + agents that plan on Modal."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["rich>=13"]
+
+[project.optional-dependencies]
+modal = ["modal>=1.0"]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
