@@ -103,7 +103,7 @@ def main() -> int:
 
     alex, maya = PersonalAgent.from_fixture("alex.json"), PersonalAgent.from_fixture("maya.json")
     people = (alex.person, maya.person)
-    ui.card("[bold]Soulprint[/]\n[italic]Share the connection, not the data.[/]\n\n"
+    ui.card("[bold]Soulprint[/]\n[italic]Matched on what you share, not what you say.[/]\n\n"
             f"[{DIM}]Alex and Maya · matched on 1soul · 3 days ago · never met[/]", "soulprint.", CYAN)
 
     # 1 -- private worlds --------------------------------------------------------------

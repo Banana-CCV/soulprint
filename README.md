@@ -1,6 +1,6 @@
 # Soulprint
 
-**Share the connection, not the data.**
+**Matched on what you share, not what you say.**
 
 Somewhere inside two strangers' digital lives there may be a surprisingly specific connection that neither of them knows exists. Soulprint finds it without either history leaving its owner's device, reveals it only when both people say yes, and then hands it to two personal agents that use Modal to turn it into something real: a plan both people can actually make, booked only when both approve.
 
